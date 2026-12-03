@@ -104,8 +104,9 @@ symbolic-link source and that a temporary journal cannot be redirected to an
 external file. Creating a symlink on Windows requires a privilege that is not
 available in the test environment, so `os.symlink` raises `OSError` and the test
 calls `pytest.skip`. The assertions are not removed. On the Linux CI, where
-symlinks are available, both tests execute: the total is **222 passed, 0 skipped**
-when the platform supports them.
+symlinks are available, both tests execute: the total observed on 3 December 2026
+is **222 passed, 0 skipped** on Python 3.11 and 3.12 (GitHub Actions run
+47171895198).
 
 ## Why the old log showed 9 tables
 

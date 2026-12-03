@@ -34,7 +34,7 @@ validated against real operational data.
   *Experimental.*
 - Collection from live third-party APIs and feeds. The parsers and the HTTP budget
   are tested offline against recorded shapes; a live collection run depends on the
-  remote service and is *experimental*. *Experimental.*
+  remote service, so this path is *experimental*.
 
 ## Measured state (1 December 2026)
 
@@ -155,12 +155,13 @@ Linux and macOS:
 ```
 
 On 3 December 2026 this suite reports **220 passed, 2 skipped** on Windows 11 with
-Python 3.11.9. The
-two skips are explicit, not silent passes: they exercise symlink protections that
-require a Windows privilege that is not available in the test environment. The
-same tests run on the Linux CI. The suite also includes negative privacy-scanner
-fixtures, a synthetic offline demo and an exact 30-table schema contract. See
-[docs/TESTING.md](docs/TESTING.md) for the perimeter and CI.
+Python 3.11.9, and **222 passed, 0 skipped** on the Linux CI for Python 3.11 and
+3.12 (GitHub Actions run 47171895198). The two Windows skips are explicit, not
+silent passes: they exercise symlink protections that require a Windows privilege
+that is not available in the test environment, and both execute on Linux. The suite
+also includes negative privacy-scanner fixtures, a synthetic offline demo and an
+exact 30-table schema contract. See [docs/TESTING.md](docs/TESTING.md) for the
+perimeter and CI.
 
 ### Platform coverage
 
@@ -214,7 +215,8 @@ schema, data model and scale limits.
 ## Limitations
 
 - Alpha software: interfaces, schema and commands may change.
-- No production deployment, no hosted service, no public API.
+- No deployment is provided for this public repository: it is a source distribution
+  that runs locally. There is no hosted service and no public API.
 - No claim of exhaustive worldwide coverage; the historical reference is still being
   consolidated.
 - No private seed, no production data and no internal documentation is distributed
