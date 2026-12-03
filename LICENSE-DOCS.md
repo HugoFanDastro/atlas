@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 HugoFanDastro.
 
-The original Atlas documentation in this repository is made available under the
+The original Atlas documentation in this repository is licensed under the
 **Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
 
 You may share and adapt this documentation for any purpose, provided that you give
@@ -34,8 +34,11 @@ It does **not** cover:
   terms and are not redistributed;
 - any file that states a different license.
 
-The documentation license is prepared for the owner's confirmation before public
-publication. It does not change the terms of any third-party material.
+This license applies to the documentation as published. It confers no right over
+data, documents or third-party content that Atlas does not own, and it does not
+change the terms of any third-party material. The mission seed, the production
+database, snapshots, backups and third-party documents are not distributed and
+are therefore not covered by this license.
 
 ## Attribution
 

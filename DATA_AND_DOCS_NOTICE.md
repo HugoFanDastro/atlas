@@ -35,14 +35,22 @@ article, page or dataset is copied into this repository.
 
 ## Documentation license
 
-The original Atlas documentation is proposed under CC BY 4.0, subject to the
-owner's confirmation; the exact scope and attribution are stated in
-[LICENSE-DOCS.md](LICENSE-DOCS.md). Files that identify a different source or
-license remain under their own terms. This documentation license does not cover
-the code (MIT) or any third-party content (not distributed).
+The original Atlas documentation is licensed under CC BY 4.0; the exact scope and
+attribution are stated in [LICENSE-DOCS.md](LICENSE-DOCS.md). Files that identify a
+different source or license remain under their own terms. This documentation
+license does not cover the code (MIT) or any third-party content (not
+distributed).
 
 ## No warranty of completeness or fitness
 
 The absence of a dataset from this repository is intentional. The public code is a
 tool; it does not ship a reference dataset and does not claim to be a complete or
 authoritative catalogue of space missions.
+
+## Scope of the licenses
+
+The MIT License covers the original Atlas source code. CC BY 4.0 covers the
+original Atlas documentation. Neither license grants any right over the mission
+seed, the production database, snapshots, backups, third-party documents,
+third-party data or any content that Atlas does not own. Such material is not
+distributed here; where it is cited, the citation does not transfer any right.

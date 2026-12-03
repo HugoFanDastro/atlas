@@ -29,8 +29,20 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install -r requirements-test.txt
 
-      - name: Privacy check
-        run: python scripts/scan_public_tree.py
+      - name: Privacy check (worktree)
+        run: python scripts/scan_public_tree.py --source worktree
+
+      - name: Privacy check (index)
+        run: python scripts/scan_public_tree.py --source index
+
+      - name: Privacy check (commit tree)
+        run: python scripts/scan_public_tree.py --source tree --rev HEAD
+
+      - name: Privacy check (history)
+        run: python scripts/scan_public_tree.py --source history
+
+      - name: Privacy check (reachable objects)
+        run: python scripts/scan_public_tree.py --source objects
 
       - name: Autonomous tests
         run: python -m pytest -q tests/

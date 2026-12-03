@@ -80,5 +80,7 @@ Third-party data and documents are not distributed. See
 [DATA_AND_DOCS_NOTICE.md](DATA_AND_DOCS_NOTICE.md). Citations to public sources do
 not transfer any right over the cited content.
 
-This audit is a factual inventory of the environment, not legal advice. The owner
-must confirm the final license choices before publication.
+This audit is a factual inventory of the environment, not legal advice. The Atlas
+source code is licensed under MIT and the original Atlas documentation under
+CC BY 4.0; neither license extends to the third-party packages listed above, which
+keep their own terms.

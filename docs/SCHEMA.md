@@ -1,6 +1,6 @@
 # Schema relationnel genere
 
-Genere le 2026-12-03 17:34 depuis le schema du code Atlas par
+Genere le 2026-12-03 19:01 depuis le schema du code Atlas par
 `python scripts/schema_doc.py`. Ne pas editer a la main : relancer le script.
 
 **30 tables.** Toutes ont une cle primaire `id` entiere auto-incrementee.

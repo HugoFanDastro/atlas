@@ -24,7 +24,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-test.txt
 ```
 
-`requirements-test.txt` pins pytest 9.2.0, the version used for the final OPEN02
+`requirements-test.txt` pins pytest 9.2.0, the version used for the final OPEN03
 run. Runtime dependencies come from `requirements.txt`; pytest is not a runtime
 dependency.
 
@@ -34,15 +34,38 @@ Windows:
 
 ```powershell
 .venv/Scripts/python -m pytest -q tests/
-.venv/Scripts/python scripts/scan_public_tree.py
+.venv/Scripts/python scripts/scan_public_tree.py --source worktree
 ```
 
 Linux and macOS:
 
 ```bash
 .venv/bin/python -m pytest -q tests/
-.venv/bin/python scripts/scan_public_tree.py
+.venv/bin/python scripts/scan_public_tree.py --source worktree
 ```
+
+### Privacy and Git controls
+
+The scanner examines one explicit source at a time. These are five separate
+controls, because a clean working tree does not prove that the Git index, the
+commit tree, the commit metadata or the reachable objects are clean:
+
+| Control | What it reads | Why it matters |
+|---|---|---|
+| `--source worktree` | tracked files on disk | catches a forbidden file left locally |
+| `--source index` | blobs staged via `git ls-files -s` | catches forbidden content staged then edited away on disk |
+| `--source tree --rev HEAD` | blobs of a commit tree | catches forbidden content already committed |
+| `--source history` | author/committer identities and messages | catches a personal address or an internal path in the history |
+| `--source objects` | every blob reachable from the published refs | catches a secret left in an older reachable commit |
+
+All five run in CI. The `history` control lists every identity it reads, so the
+expected noreply address is visible in the log rather than assumed.
+
+Placeholder exceptions are deliberately narrow: they apply to the captured
+**value**, never to the whole line. A fictitious token followed by the word
+`example`, by `xxx` or by an angle bracket is still refused; `<your-token-here>`,
+`your-token-placeholder` and `{{ api_key }}` are accepted. `.env.example` is
+allowed; every other `.env*` file is refused by name.
 
 ## What the public suite covers
 
@@ -56,14 +79,20 @@ Linux and macOS:
 - an executable offline demo (`scripts/seed_demo.py`);
 - negative privacy-scanner fixtures (SQLite database in `data/`, archive in
   `backups/`, binary, unreadable file, fictitious secret, legitimate file,
-  untracked file, nested `atlas/exports/`, simulated symlink).
+  untracked file, nested `atlas/exports/`, simulated symlink, secret next to
+  `example`/`xxx`/angle bracket, explicit placeholders, `.env` versus
+  `.env.example`, synthetic private key, synthetic webhook URL, synthetic private
+  infrastructure path);
+- Git-source fixtures in throwaway repositories (staged-but-edited-away content,
+  edited-worktree-but-clean-index, contaminated commit tree, personal address in
+  the history, secret in a reachable older object).
 
 The scanner and schema tests use temporary directories and isolated SQLite files.
 No test writes to `data/atlas.db`, to a private database or to a real secret.
 
 ## The two skipped tests
 
-On Windows the suite reports **206 passed, 2 skipped**. The two skips are in
+On Windows the suite reports **220 passed, 2 skipped** (OPEN03). The two skips are in
 `tests/test_rotation_journal.py`:
 
 1. `test_journal_lien_symbolique_refuse` (around line 316);
@@ -75,7 +104,7 @@ symbolic-link source and that a temporary journal cannot be redirected to an
 external file. Creating a symlink on Windows requires a privilege that is not
 available in the test environment, so `os.symlink` raises `OSError` and the test
 calls `pytest.skip`. The assertions are not removed. On the Linux CI, where
-symlinks are available, both tests execute: the total is **208 passed, 0 skipped**
+symlinks are available, both tests execute: the total is **222 passed, 0 skipped**
 when the platform supports them.
 
 ## Why the old log showed 9 tables
@@ -90,9 +119,9 @@ fails.
 ## Continuous integration
 
 `.github/workflows/ci.yml` installs the public requirements on Python 3.11 and
-3.12, runs the privacy scanner over the checked-out tree, runs the complete
-`tests/` directory, creates a schema with `--no-seed` and checks the exact table
-set with `scripts/check_schema.py`.
+3.12, runs the five privacy controls (worktree, index, commit tree, history,
+reachable objects), runs the complete `tests/` directory, creates a schema with
+`--no-seed` and checks the exact table set with `scripts/check_schema.py`.
 
 The CI does not run the private historical suite and does not use any secret.
 A green CI is evidence for the public perimeter only; it is not a claim of

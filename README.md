@@ -12,6 +12,10 @@ internal operations material. See [Data, documents and third-party rights](#data
 
 ## What Atlas does
 
+Everything listed below is implemented in this repository. Two items are
+**experimental**: they are covered by the autonomous tests but have not been
+validated against real operational data.
+
 - One relational source of truth in SQLite (30 tables): missions, space objects,
   launches, events, programmes, organisations, countries, destinations, sources,
   citations, date history, alerts and coverage.
@@ -27,6 +31,10 @@ internal operations material. See [Data, documents and third-party rights](#data
 - Verified backup, restore and integrity controls.
 - Optional Discord reminders in simulation mode (`ATLAS_DISCORD_DRY_RUN=1`); no
   message is sent without configured webhooks and an explicit opt-in.
+  *Experimental.*
+- Collection from live third-party APIs and feeds. The parsers and the HTTP budget
+  are tested offline against recorded shapes; a live collection run depends on the
+  remote service and is *experimental*. *Experimental.*
 
 ## Measured state (1 December 2026)
 
@@ -132,17 +140,52 @@ names. No secret is shipped and no variable is required to create the schema. Se
 The public suite is autonomous: no seed, no production database, no snapshot and no
 network access.
 
-```bash
+Windows (PowerShell):
+
+```powershell
 .venv/Scripts/python -m pip install -r requirements-test.txt
 .venv/Scripts/python -m pytest -q tests/
 ```
 
-On 3 December 2026 this suite reports **206 passed, 2 skipped** on Python 3.11. The
+Linux and macOS:
+
+```bash
+.venv/bin/python -m pip install -r requirements-test.txt
+.venv/bin/python -m pytest -q tests/
+```
+
+On 3 December 2026 this suite reports **220 passed, 2 skipped** on Windows 11 with
+Python 3.11.9. The
 two skips are explicit, not silent passes: they exercise symlink protections that
 require a Windows privilege that is not available in the test environment. The
 same tests run on the Linux CI. The suite also includes negative privacy-scanner
 fixtures, a synthetic offline demo and an exact 30-table schema contract. See
 [docs/TESTING.md](docs/TESTING.md) for the perimeter and CI.
+
+### Platform coverage
+
+The Windows commands in this README were executed on the publication machine
+(Windows 11, Python 3.11.9). The Linux and macOS commands use the same modules and
+the same POSIX paths, but they were **not** executed on that machine; the Ubuntu CI
+runs the equivalent `python -m pytest -q tests/` and `python scripts/...` commands.
+No macOS run is available. A command that was not executed is not reported as
+verified here.
+
+### Privacy and Git controls
+
+The scanner checks one explicit source at a time. A clean working tree does not
+prove that the index or the history is clean, so all five controls are separate:
+
+```bash
+.venv/bin/python scripts/scan_public_tree.py --source worktree
+.venv/bin/python scripts/scan_public_tree.py --source index
+.venv/bin/python scripts/scan_public_tree.py --source tree --rev HEAD
+.venv/bin/python scripts/scan_public_tree.py --source history
+.venv/bin/python scripts/scan_public_tree.py --source objects
+```
+
+On Windows, replace `.venv/bin/python` with `.venv/Scripts/python`. The same five
+commands run in CI.
 
 ## Data, documents and third-party rights
 
@@ -192,9 +235,14 @@ and remaining work.
 
 ## License
 
-The Atlas source code is released under the [MIT License](LICENSE). The original
-Atlas documentation is proposed under [CC BY 4.0](LICENSE-DOCS.md) unless a file
-states otherwise; this documentation license is subject to the owner's confirmation.
-The mission seed, the production database and third-party documents are **not**
-covered and are **not** distributed. See [DATA_AND_DOCS_NOTICE.md](DATA_AND_DOCS_NOTICE.md)
-and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Copyright (c) 2026 HugoFanDastro.
+
+- The original Atlas source code is licensed under the [MIT License](LICENSE).
+- The original Atlas documentation is licensed under
+  [CC BY 4.0](LICENSE-DOCS.md) unless a file states otherwise.
+
+These licenses confer no right over the mission seed, the production database,
+snapshots, backups, third-party documents or third-party data. That material is
+**not** distributed here; where a public source is cited, the citation transfers no
+right over it. See [DATA_AND_DOCS_NOTICE.md](DATA_AND_DOCS_NOTICE.md) and
+[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

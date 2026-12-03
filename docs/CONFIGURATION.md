@@ -99,4 +99,10 @@ or any private seed, and every record is explicitly identified as synthetic.
 - Never commit `.env`, tokens, webhooks, keys or databases.
 - `.env.example` contains names and empty values only.
 - `scripts/scan_public_tree.py` rejects common secret patterns and private paths.
+  Run it on the `index` before every commit, not only on the `worktree`:
+
+```bash
+.venv/bin/python scripts/scan_public_tree.py --source index
+```
+
 - Rotate any secret that may have been exposed before removing it from history.

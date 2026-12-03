@@ -97,6 +97,11 @@ def badge(text: str, style: str = "") -> str:
     return f'<span class="atlas-badge {style}">{text}</span>'
 
 
+def accord(nombre: int, singulier: str, pluriel: str) -> str:
+    """Accorde un libelle au singulier ou au pluriel selon le nombre."""
+    return f"{nombre} {singulier if nombre <= 1 else pluriel}"
+
+
 def status_style(status: str) -> str:
     text = (status or "").lower()
     if any(t in text for t in ("echec", "annul", "abandon", "detruit")):
@@ -120,8 +125,10 @@ with st.sidebar:
     with db_session() as s:
         side_metrics = dashboard_metrics(s)
     st.caption(
-        f"{side_metrics['missions_total']} missions · {side_metrics['objects_total']} objets\n\n"
-        f"{side_metrics['events_total']} événements · {side_metrics['sources_total']} sources"
+        f"{accord(side_metrics['missions_total'], 'mission', 'missions')} · "
+        f"{accord(side_metrics['objects_total'], 'objet', 'objets')}\n\n"
+        f"{accord(side_metrics['events_total'], 'événement', 'événements')} · "
+        f"{accord(side_metrics['sources_total'], 'source', 'sources')}"
     )
     st.caption(f"v{__version__} · base locale SQLite")
     with st.expander("Méthode et limites"):
@@ -177,11 +184,11 @@ if page == "Dashboard":
     c9.metric("Anomalies ouvertes", metrics["open_anomalies"])
     c10.metric("Candidats à valider", metrics["pending_candidates"])
     st.caption(
-        f"{metrics['orbital_launches']} tirs orbitaux toutes périodes, dont "
+        f"{accord(metrics['orbital_launches'], 'tir orbital', 'tirs orbitaux')} toutes périodes, dont "
         f"{metrics['orbital_launches_1957_1964']} pour 1957-1964 · "
-        f"{metrics['ground_tests']} essais au sol (non comptés comme tirs) · "
-        f"{metrics['launches_total']} enregistrements de tentatives. "
-        f"{metrics['events_total']} événements toutes périodes, dont "
+        f"{accord(metrics['ground_tests'], 'essai au sol', 'essais au sol')} (non comptés comme tirs) · "
+        f"{accord(metrics['launches_total'], 'enregistrement de tentative', 'enregistrements de tentatives')}. "
+        f"{accord(metrics['events_total'], 'événement', 'événements')} toutes périodes, dont "
         f"{metrics['events_1957_1964']} pour 1957-1964."
     )
     if metrics["missions_sans_date"]:
@@ -252,9 +259,16 @@ elif page == "Missions":
         years = [r["lancement"][:4] for r in all_rows if r.get("lancement")]
         year_range = None
         if years:
+            year_min = min(int(y) for y in years)
+            year_max = max(2030, max(int(y) for y in years))
+            # Streamlit refuse un curseur dont les deux bornes sont egales : avec
+            # un catalogue reduit a une seule annee, on elargit d'un an de chaque
+            # cote plutot que de laisser la page echouer.
+            if year_min == year_max:
+                year_min -= 1
+                year_max += 1
             year_range = f6.slider(
-                "Période de lancement", min(int(y) for y in years), max(2030, max(int(y) for y in years)),
-                (min(int(y) for y in years), max(2030, max(int(y) for y in years))),
+                "Période de lancement", year_min, year_max, (year_min, year_max),
             )
 
         rows = all_rows

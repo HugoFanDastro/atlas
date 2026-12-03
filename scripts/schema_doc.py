@@ -6,6 +6,7 @@ sans que l'ecart soit visible. A relancer apres toute modification du schema.
 
 from __future__ import annotations
 
+import argparse
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -27,11 +28,23 @@ def sqlite_schema(engine) -> str:
                 "WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
             )
         ).all()
-    return "\n\n".join(f"-- {name}\n{sql};" for name, sql in rows if sql)
+    blocks = []
+    for name, sql in rows:
+        if not sql:
+            continue
+        # SQLite conserve l'espace avant le retour a la ligne produit par le
+        # compilateur SQLAlchemy ; on le retire pour ne pas livrer de blancs
+        # finaux dans un fichier genere.
+        ddl = "\n".join(line.rstrip() for line in sql.strip().splitlines())
+        blocks.append(f"-- {name}\n{ddl};")
+    return "\n\n".join(blocks)
 
 
-def main() -> int:
-    engine = init_db()
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Genere la documentation du schema Atlas")
+    parser.add_argument("--db", type=Path, default=None, help="base SQLite a utiliser (defaut : configuration)")
+    args = parser.parse_args(argv)
+    engine = init_db(args.db) if args.db else init_db()
     inspector = inspect(engine)
     tables = sorted(inspector.get_table_names())
     lines = [
@@ -90,14 +103,16 @@ def main() -> int:
         lines.append("")
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    (DOCS_DIR / "SCHEMA.md").write_text("\n".join(lines), encoding="utf-8")
+    (DOCS_DIR / "SCHEMA.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     sql = sqlite_schema(engine)
     (DOCS_DIR / "schema.sql").write_text(
         "-- Schema SQLite genere par scripts/schema_doc.py\n"
         f"-- {datetime.now():%Y-%m-%d %H:%M}\n\n{sql}\n",
         encoding="utf-8",
+        newline="\n",
     )
     print(f"{len(tables)} tables documentees dans docs/SCHEMA.md et docs/schema.sql")
+    print(f"Base utilisee : {args.db or 'configuration'}")
     engine.dispose()
     return 0
 

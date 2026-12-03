@@ -69,8 +69,13 @@ it; it stays out of this repository.
 - Check that no data, secret or internal document is included:
 
 ```bash
-.venv/Scripts/python scripts/scan_public_tree.py
+.venv/bin/python scripts/scan_public_tree.py --source worktree
+.venv/bin/python scripts/scan_public_tree.py --source index
 ```
+
+On Windows use `.venv/Scripts/python`. The `worktree` control reads the files on
+disk; the `index` control reads the blobs actually staged, so a last-minute local
+edit cannot hide forbidden staged content.
 
 - Describe what was tested and what was not.
 
