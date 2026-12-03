@@ -1,0 +1,11 @@
+# Test dependencies for the public Atlas suite.
+# Runtime dependencies are installed from requirements.txt first.
+#
+#   python -m venv .venv
+#   .venv/Scripts/python -m pip install -r requirements.txt
+#   .venv/Scripts/python -m pip install -r requirements-test.txt
+#
+# Python 3.11+ is required. pytest 9.2.0 is the version used for the final
+# OPEN02 run; a newer pytest may work but the test count must then be checked.
+
+pytest==9.2.0

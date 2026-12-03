@@ -1,0 +1,35 @@
+# Atlas — attributs Git.
+# Les fichiers texte sont normalisés en LF dans le dépôt ; les scripts
+# PowerShell restent en CRLF pour leur usage Windows.
+* text=auto eol=lf
+
+*.py text eol=lf
+*.sh text eol=lf
+*.bash text eol=lf
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.sql text eol=lf
+
+*.db binary
+*.db-wal binary
+*.db-shm binary
+*.sqlite binary
+*.sqlite3 binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.xlsx binary
+*.zip binary
+*.gz binary
+*.tar binary
