@@ -45,7 +45,9 @@ jobs:
         run: python scripts/scan_public_tree.py --source objects
 
       - name: Autonomous tests
-        run: python -m pytest -q tests/
+        # -rs prints the pass/skip summary and the skip reasons, so the log proves
+        # that the two symlink tests executed instead of being silently skipped.
+        run: python -m pytest tests/ -rs
 
       - name: Exact schema contract without seed
         run: |

@@ -123,6 +123,10 @@ fails.
 reachable objects), runs the complete `tests/` directory, creates a schema with
 `--no-seed` and checks the exact table set with `scripts/check_schema.py`.
 
+The CI command is `python -m pytest tests/ -rs`: the `-rs` flag prints the summary
+line and the skip reasons in the job log, so the two symlink tests are visible as
+executed on Linux instead of being inferred from a green job.
+
 The CI does not run the private historical suite and does not use any secret.
 A green CI is evidence for the public perimeter only; it is not a claim of
 scientific completeness.
